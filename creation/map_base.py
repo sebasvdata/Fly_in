@@ -40,16 +40,8 @@ class FlightPath(BaseModel):
 
 
 class MapConfig(BaseModel):
-    def __init__(
-            self, 
-            nb_drones: int,
-            zones: list[Zone],
-            connection: list[FlightPath]
-            ):
-        
-        nb_drones: int = Field(ge=1)
+    """Store the drone count, zones, and connections of a map."""
 
-        self.nb_drones = nb_drones
-        self.zones = zones
-        self.connection = connection
-    
+    nb_drones: int = Field(ge=1)
+    zones: list[Zone]
+    connections: list[FlightPath]

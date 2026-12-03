@@ -1,7 +1,7 @@
 import os
 from typing import Literal, Any
 from pydantic import BaseModel, Field, ValidationError, field_validator
-from map_base import Zone, FlightPath, MapConfig
+from .map_base import Zone, FlightPath, MapConfig
 
 
 def convert_env(content: str) -> list[tuple[int, str, str]]:
@@ -112,7 +112,7 @@ def parse_zone(line_number: int, directive: str, value: str) -> Zone:
             **metadata,
         })
     except ValidationError as error:
-        raise ValueError(f"Line{line_number}: {error}") from error
+        raise ValueError(f"Line {line_number}: {error}") from error
 
 
 def parse_connection(
@@ -164,7 +164,7 @@ def parse_connection(
     )
 
 
-class ReadMap(BaseModel):
+class ReadMap:
     def __init__(self, map_file: str):
 
         with open(map_file, "r") as file:
@@ -176,6 +176,7 @@ class ReadMap(BaseModel):
         zones_by_name: dict[str, Zone] = {}
         flight_path_list: list[FlightPath] = []
         seen_connections: set[frozenset[str]] = set()
+        hub_lines: dict[str, int] = {}
 
         for line_number, directive, value in env[1:]:
             if directive in ("start_hub", "hub", "end_hub"):
@@ -184,6 +185,15 @@ class ReadMap(BaseModel):
                     raise ValueError(
                         f"Line {line_number}: duplicate zone '{zone.name}'"
                         )
+                if directive in ("start_hub", "end_hub"):
+                    if directive in hub_lines:
+                        first_line = hub_lines[directive]
+                        raise ValueError(
+                            f"Line {line_number}: duplicate {directive} "
+                            f"(first declared on line {first_line})"
+                        )
+                    hub_lines[directive] = line_number
+
                 zones_by_name[zone.name] = zone
 
             elif directive == "connection":
@@ -200,4 +210,12 @@ class ReadMap(BaseModel):
                 raise ValueError(
                     f"Line {line_number}: unexpected directive '{directive}'")
 
-        zone_list = list(zones_by_name.values())
+        for required_hub in ("start_hub", "end_hub"):
+            if required_hub not in hub_lines:
+                raise ValueError(f"End of file: missing '{required_hub}'")
+
+        self.config = MapConfig(
+            nb_drones=num_drones,
+            zones=list(zones_by_name.values()),
+            connections=flight_path_list,
+        )
