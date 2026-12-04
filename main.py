@@ -1,6 +1,8 @@
 from pathlib import Path
 
 from creation.map_parser import MapMenu
+from creation.map_graph import MapGraph
+from creation.path_finder import Pathfinder
 
 
 def main() -> None:
@@ -16,6 +18,16 @@ def main() -> None:
     print(f"Zones: {len(config.zones)}")
     print(f"Connections: {len(config.connections)}")
 
+    graph = MapGraph(config)
+
+    result = Pathfinder(graph).shortest_path()
+    if result is None:
+        print("No route found")
+        return
+
+    route, turns = result
+    print(" -> ".join(route))
+    print(f"Turns: {turns}")
 
 if __name__ == "__main__":
     main()
