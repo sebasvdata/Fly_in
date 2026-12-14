@@ -293,3 +293,90 @@ No confundas “termina” con “es válido”: una ejecución que entrega todo
 - ¿Cómo verificas que la salida impresa respeta las reglas?
 
 Si puedes responderlas con ejemplos de tu propio código y tus pruebas, estarás claramente en el buen camino.
+
+
+# Dijkstra
+
+Tu Pathfinder aplica Dijkstra para encontrar la ruta que le cuesta menos turnos a un dron. Empieza en start con coste cero y siempre explora la zona pendiente a la que puede llegar en menos turnos. Si dos rutas cuestan lo mismo, favorece la que pasa por más zonas priority. [path_finder.py (line 12)](/home/stelescu/42Cursus/Milestone_3/Fly_in/creation/path_finder.py:12)
+Pseudocódigo
+```
+Obtener el inicio y la meta del grafo
+
+Guardar que llegar al inicio cuesta (0 turnos, 0 de prioridad)
+Poner el inicio en la cola de pendientes
+
+Mientras haya zonas pendientes
+    Sacar la zona con el menor coste de la cola
+
+    Si esta entrada tiene un coste antiguo
+        Saltarla
+
+    Si la zona es la meta
+        Terminar la búsqueda
+
+    Para cada vecino de la zona actual
+        Si el vecino está bloqueado
+            Saltarlo
+
+        Sumar 2 turnos si el vecino es restricted, o 1 en los demás casos
+        Restar 1 a la puntuación si el vecino es priority
+
+        Si es la primera vez que encontramos al vecino
+        o si el nuevo coste mejora el que ya tenía
+            Guardar su nuevo coste
+            Guardar desde qué zona llegamos a él
+            Añadirlo a la cola
+
+Si nunca encontramos la meta
+    Devolver None
+
+Reconstruir la ruta desde la meta siguiendo las zonas anteriores
+Invertir la ruta para que empiece en el inicio
+Devolver la ruta y sus turnos
+```
+
+Código línea por línea
+Preparar la búsqueda
+Líneas	Qué hacen
+1	Importa heappop y heappush. La primera función saca la entrada más pequeña de la cola y la segunda inserta una entrada manteniendo esa propiedad.
+3	Importa MapGraph, que proporciona el inicio, la meta y los vecinos.
+6–10	Declara Pathfinder y su docstring. Cuando haces Pathfinder(graph), el constructor guarda el grafo en self.graph.
+12–13	Declara shortest_path(). Devuelve una pareja (ruta, turnos) o None si no hay forma de llegar a la meta.
+14–15	Obtiene los nombres del inicio y de la meta. Esos nombres servirán como claves de los diccionarios.
+17	best guarda el mejor coste conocido para cada zona. Empieza con {"start": (0, 0)} si el inicio se llama start.
+18	previous guarda desde qué zona llegaste a cada destino cuando encontraste su mejor coste. Empieza vacío.
+19	pending es la cola de pendientes. Cada entrada tiene la forma ((turnos, puntuación), nombre). Al principio solo contiene el inicio.
+
+
+Explorar el grafo
+Líneas	Qué hacen
+21–22	Mientras queden entradas, heappop(pending) saca la de menor coste. cost recibe la pareja de números y current recibe el nombre de la zona.
+24–25	Si el coste de la entrada ya no coincide con best[current], continue pasa a la siguiente entrada. Esto puede suceder si primero añadiste una zona con coste de cinco turnos y después encontraste una ruta de tres.
+26–27	Si la zona extraída es la meta, break termina la búsqueda. En ese momento tiene el menor coste pendiente. Como cada movimiento añade al menos un turno, seguir explorando desde las demás entradas no puede mejorar esa llegada.
+29	Desempaqueta cost en turns y priority_score.
+31	Recorre los vecinos de current. neighbors() devuelve parejas (zona, conexión). Aquí _ recibe la conexión, porque para calcular el coste de esta ruta basta con el tipo de la zona vecina.
+32–33	Salta el vecino si es blocked. Este continue pasa al siguiente vecino, porque está dentro del for.
+35	Calcula cuánto cuesta entrar en el vecino. Son dos turnos si es restricted y uno si es normal o priority.
+36–39	Construye next_cost. Suma los turnos del movimiento y resta uno a la puntuación si el vecino es priority. Python compara las tuplas por orden, así que (4, -1) gana a (4, 0), y (3, 0) gana a las dos.
+41–42	Busca el coste anterior de ese vecino. Lo actualiza si todavía no tenía uno (None) o si next_cost es menor.
+43–45	Guarda el coste en best, apunta en previous que llegaste desde current y añade la nueva entrada a pending para explorar esa zona más adelante.
+
+
+Recuperar la ruta
+Líneas	Qué hacen
+47–48	Si la meta nunca apareció en best, devuelve None.
+50	Empieza la ruta con [end], porque los enlaces de previous apuntan hacia atrás.
+51–52	route[-1] es el último nombre añadido. Busca su zona anterior con previous[route[-1]] y la añade. Repite hasta llegar a start.
+54	Invierte la lista para que vaya del inicio a la meta.
+55	Devuelve la lista y best[end][0]. Ese [0] extrae los turnos, que son el primer elemento de la pareja de coste.
+
+
+Ejemplo con tu mapa 02_simple_fork.txt
+Zona que sale de pending	Turnos acumulados	Qué ocurre
+start	0	Descubre junction con coste 1.
+junction	1	Descubre path_a con coste 3. Salta path_b porque es blocked. Volver a start costaría 2, pero ya se conoce con coste 0.
+path_a	3	Descubre goal con coste 4.
+goal	4	Termina la búsqueda.
+
+
+Al reconstruir, previous te lleva de goal a path_a, de ahí a junction y finalmente a start. reverse() pone esos nombres en orden de vuelo, así que el resultado es (["start", "junction", "path_a", "goal"], 4). [02_simple_fork.txt (line 4)](/home/stelescu/42Cursus/Milestone_3/Fly_in/maps/easy/02_simple_fork.txt:4)
