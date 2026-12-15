@@ -15,6 +15,8 @@ class MapGraph:
             zone.name: [] for zone in config.zones
         }
 
+        self.zones = {zone.name: zone for zone in config.zones}
+
         for path in config.connections:
             origin = path.home
             destination = path.destiny
