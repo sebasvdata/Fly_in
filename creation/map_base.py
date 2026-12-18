@@ -30,7 +30,6 @@ class Zone(BaseModel):
                 "(e.g., red, blue, gray)."
             )
         return value
-    
 
 
 class FlightPath(BaseModel):

@@ -41,3 +41,4 @@ class MapMenu:
                 return ReadMap(str(selected_path)).config
             except (OSError, ValueError) as error:
                 print(f"Map could not be load {selected_path.name}: {error}")
+                return None

@@ -7,6 +7,7 @@ nb_drones: 25
 
 # === LAYER 0: The Nightmare Begins ===
 start_hub: start 0 0 [color=green]
+
 # Single-file entry gates (extreme bottleneck)
 hub: gate_hell1 2 0 [color=red max_drones=1]
 hub: gate_hell2 3 0 [color=red max_drones=1]
