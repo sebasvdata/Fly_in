@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from creation.map_parser import MapMenu
+from creation.map_menu import MapMenu
 from creation.map_graph import MapGraph
 from creation.cooperation import CooperativePlanner
 from creation.simulation_output import SimulationOutput
@@ -27,12 +27,17 @@ def main() -> None:
         print(error)
         return
 
-    output = SimulationOutput(plans)
-    movements = output.format_turns()
-    for line in movements:
+    output = SimulationOutput(plans, graph)
+    movements = output.format_turns(use_color=True)
+    for turn, line in enumerate(movements, start=1):
+        print(f"\n[Turn] {turn}")
         print(line)
 
-    print(f"Turns: {len(movements)}")
+    print(f"\nTurns: {len(movements)}")
+
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nClosing simulator")

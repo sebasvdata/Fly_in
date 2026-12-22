@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class Zone(BaseModel):

@@ -19,6 +19,17 @@ class MapMenu:
             print(f"Maps not found in {self.maps_dir}")
             return None
 
+        order = {
+            "easy": 0,
+            "medium": 1,
+            "hard": 2,
+            "challenger": 3,
+        }
+
+        maps.sort(key=lambda path: (
+            order.get(path.parent.name, len(order)),
+            path.name,
+        ))
         for number, path in enumerate(maps, start=1):
             print(f"{number}. {path.relative_to(self.maps_dir)}")
         print("0. Exit")
@@ -29,6 +40,9 @@ class MapMenu:
             except ValueError:
                 print("Enter a valid menu number")
                 continue
+            except EOFError:
+                print("\nClosing simulator")
+                return None
 
             if choice == 0:
                 return None

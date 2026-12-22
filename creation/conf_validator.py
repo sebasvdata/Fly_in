@@ -1,4 +1,3 @@
-import os
 from typing import Literal, Any
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from .map_base import Zone, FlightPath, MapConfig
@@ -74,7 +73,7 @@ class ReadMap:
             if not separator:
                 raise ValueError(f"Line {line_number}: misses ':'")
 
-            directive = directive.strip()
+            directive = directive.strip().lower()
             value = value.strip()
             if not directive:
                 raise ValueError(f"Line {line_number}: has not valid configuration")
@@ -136,6 +135,10 @@ class ReadMap:
 
             for item in block[1:-1].split():
                 key, separator, text = item.partition("=")
+                key = key.lower()
+                if key in ("zone", "color"):
+                    text = text.lower()
+
                 if not separator \
                     or not text \
                         or any(char in text for char in "[]="):
